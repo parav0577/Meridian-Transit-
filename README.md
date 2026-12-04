@@ -1,118 +1,291 @@
-# Meridian Transit — Online Ticket Booking System
+# Online Ticket Booking System
 
-A complete, production-structured **Java 17, Spring Boot, Spring MVC, Spring Security, JDBC, MySQL 8, and Thymeleaf** web application for intercity bus and train ticket reservations.
+## Project Overview
 
----
+The Online Ticket Booking System is a Java-based web application developed as part of my academic coursework. The project provides a convenient platform for users to search and book bus and train tickets online.
 
-## 1. Demonstration Accounts
+Users can register, log in, search for available journeys, select seats, book tickets, and manage their reservations. The system also includes an administrator dashboard to manage users, vehicles, routes, schedules, and bookings.
 
-The database script and `DatabaseInitializer.java` configure two BCrypt-protected accounts on startup:
+The application uses Java for backend development, JDBC for database connectivity, and MySQL for storing and managing application data.
 
-| Role | Email | Password | Access |
-| :--- | :--- | :--- | :--- |
-| **Administrator** | `admin@ticketbooking.com` | `Admin@123` | `/admin/dashboard` — Manage Users, Buses, Trains, Routes, Schedules, Seats, Bookings, Payments |
-| **Normal User** | `user@ticketbooking.com` | `User@123` | Search Tickets, Select Seats, Checkout, Download PDF Ticket, My Bookings, Cancel Bookings |
+## Objectives
 
----
+- Develop a functional and user-friendly online ticket booking application.
+- Implement Java Object-Oriented Programming concepts.
+- Understand JDBC connectivity with MySQL.
+- Provide an easy-to-use ticket search and booking system.
+- Implement secure user registration and login.
+- Prevent duplicate seat reservations.
+- Apply Collections, Generics, Exception Handling, Multithreading, and Synchronization.
+- Develop practical problem-solving and software development skills.
 
-## 2. Java & OOP Concepts Implemented
+## Features
 
-| Concept | Implementation Location | Details |
-| :--- | :--- | :--- |
-| **Inheritance** | `model/Ticket.java`, `BusTicket.java`, `TrainTicket.java` | Abstract parent class `Ticket` extended by `BusTicket` and `TrainTicket`. |
-| **Polymorphism** | `BusTicket.calculateFare()`, `TrainTicket.calculateFare()`, `TicketService.buildPolymorphicTicket()` | `Ticket` parent reference invokes overridden `calculateFare(int seatCount)` at runtime with mode-specific surcharges. |
-| **Encapsulation** | All classes in `com.ticketbooking.model.*` | Private fields accessed strictly via getters/setters and validated inputs. |
-| **Abstraction & Interfaces** | `service/payment/Payment.java`, `UpiPayment.java`, `CardPayment.java`, `CounterPayment.java` | `Payment` interface defines `processPayment(double, String)` implemented by three demonstration payment processors. |
-| **Custom Exception Handling** | `exception/SeatNotAvailableException.java`, `BookingNotFoundException.java`, `InvalidUserException.java`, `PaymentFailedException.java`, `GlobalExceptionHandler.java` | Meaningful domain exceptions with `try-catch-finally` JDBC rollback handling. |
-| **Collections & Generics** | `BookingService.java`, `SeatDAO.java`, `Booking.java` | `ArrayList<Passenger>`, `HashMap<String, Seat>`, `HashSet<String>` (duplicate seat prevention), `List<Schedule>`, `Map<String, List<Booking>>`. |
-| **Multithreading & Synchronization** | `BookingService.confirmBooking()`, `BookingService.simulateConcurrentSeatBooking()`, `SeatDAO.lockAndBookSeat()` | `synchronized` per-schedule monitor + `ExecutorService` concurrency race + JDBC transaction (`setAutoCommit(false)` / `commit()` / `rollback()`) + SQL `SELECT ... FOR UPDATE` + conditional `UPDATE`. |
-| **Pure JDBC & MySQL 8** | `dao/*.java` (`UserDAO`, `TicketDAO`, `BusDAO`, `TrainDAO`, `RouteDAO`, `SeatDAO`, `BookingDAO`, `PaymentDAO`) | Parameterized `PreparedStatement`, `Connection`, `ResultSet`, `Statement.RETURN_GENERATED_KEYS`, and batch inserts. Zero JPA/Hibernate. |
-| **PDF Generation** | `service/PdfTicketService.java` | Generates downloadable electronic boarding pass PDFs via OpenPDF (`com.github.librepdf:openpdf`). |
+- User Registration and Login
+- Secure Authentication
+- Bus and Train Ticket Search
+- Search by Source, Destination, and Journey Date
+- Interactive Seat Selection
+- Passenger Details Management
+- Online Booking Management
+- Simulated Payment System
+- Booking Confirmation
+- Digital Ticket Generation
+- Download and Print Tickets
+- View Booking History
+- Ticket Cancellation
+- Admin Dashboard
+- Manage Buses and Trains
+- Manage Routes and Schedules
+- Manage Users and Bookings
+- Database Storage Using MySQL
+- Prevention of Duplicate Seat Booking
+- Responsive and Professional User Interface
 
----
+## Technologies Used
 
-## 3. Windows Step-by-Step Installation & Setup Guide
+**Programming Language**
+- Java 17+
 
-### Step 1: Install JDK 17 (or later)
-1. Download **Eclipse Temurin JDK 17** (`.msi` installer for Windows x64) from `https://adoptium.net/`.
-2. Run the installer and enable **Set JAVA_HOME variable** and **Add to PATH**.
-3. Open **Command Prompt** (`cmd`) and verify:
-   ```cmd
-   java -version
-   ```
-   Expected output: `openjdk version "17.x.x"`.
+**Backend Framework**
+- Spring Boot
+- Spring MVC
 
-### Step 2: Install MySQL 8
-1. Download **MySQL Installer for Windows** from `https://dev.mysql.com/downloads/installer/`.
-2. Choose **Developer Default** or **Server Only** (includes MySQL Server 8.0 and MySQL Workbench).
-3. During configuration, set the `root` password (for example, `root`) and keep the default port `3306`.
-4. Ensure the Windows service `MySQL80` is running.
+**Frontend**
+- HTML5
+- CSS3
+- Thymeleaf
+- Bootstrap 5
 
-### Step 3: Install Apache Maven
-1. Download the **Binary zip archive** (`apache-maven-3.9.x-bin.zip`) from `https://maven.apache.org/download.cgi`.
-2. Extract it to `C:\Program Files\Apache\maven`.
-3. Add `C:\Program Files\Apache\maven\bin` to your Windows **System Environment Variables -> Path**.
-4. Open a **new** Command Prompt and verify:
-   ```cmd
-   mvn -version
-   ```
+**Database**
+- MySQL 8
 
-### Step 4: Install IntelliJ IDEA or VS Code
-- **IntelliJ IDEA Community Edition**: Download from `https://www.jetbrains.com/idea/download/`, open the project folder, and let Maven sync dependencies automatically.
-- **VS Code**: Install the **Extension Pack for Java** and **Spring Boot Extension Pack**, then open the project folder.
+**Database Connectivity**
+- JDBC
+- JdbcTemplate
+- PreparedStatement
 
-### Step 5: Create Database & Import SQL Script
-1. Open **MySQL Command Line Client** (or **MySQL Workbench**) and sign in as `root`.
-2. Run the provided schema and sample data script:
-   ```sql
-   SOURCE C:/path/to/project/database/online_ticket_booking.sql;
-   ```
-   *(Or open `database/online_ticket_booking.sql` in MySQL Workbench and click the Lightning Bolt Execute button.)*
-3. Verify the 9 tables exist:
-   ```sql
-   USE online_ticket_booking;
-   SHOW TABLES;
-   ```
+**Build Tool**
+- Maven
 
-### Step 6: Configure `application.properties`
-Open `src/main/resources/application.properties` and verify your MySQL password:
+**Development Tools**
+- IntelliJ IDEA / Visual Studio Code
+- MySQL Workbench
+- Git and GitHub
+
+## Java Concepts Implemented
+
+- **Inheritance:** BusTicket and TrainTicket inherit common properties from the Ticket class.
+- **Polymorphism:** Method overriding is used to calculate different fares for bus and train tickets.
+- **Encapsulation:** Private variables and getters/setters are used to protect data.
+- **Abstraction:** Interfaces are used to define common payment operations.
+- **Exception Handling:** Custom exceptions handle booking and payment errors.
+- **Collections:** ArrayList, HashMap, HashSet, and List are used to manage application data.
+- **Generics:** Used for type-safe data management.
+- **Multithreading:** Supports concurrent booking operations.
+- **Synchronization:** Prevents two users from booking the same seat simultaneously.
+- **JDBC:** Connects Java application logic with the MySQL database.
+
+## Project Structure
+
+```text
+Online-Ticket-Booking-System/
+│
+├── src/
+│   └── main/
+│       ├── java/
+│       │   └── com/ticketbooking/
+│       │       ├── TicketBookingApplication.java
+│       │       │
+│       │       ├── controller/
+│       │       ├── service/
+│       │       ├── dao/
+│       │       ├── model/
+│       │       ├── exception/
+│       │       ├── config/
+│       │       └── util/
+│       │
+│       └── resources/
+│           ├── templates/
+│           ├── static/
+│           │   ├── css/
+│           │   └── images/
+│           └── application.properties
+│
+├── database/
+│   └── online_ticket_booking.sql
+│
+├── pom.xml
+├── README.md
+└── .gitignore
+```
+
+**Folder Description:**
+
+- `controller/` – Handles incoming application requests.
+- `service/` – Contains application business logic.
+- `dao/` – Handles database operations using JDBC.
+- `model/` – Contains Java model classes.
+- `exception/` – Contains custom exception classes.
+- `config/` – Contains application configuration.
+- `util/` – Contains utility classes.
+- `templates/` – Contains HTML Thymeleaf pages.
+- `static/` – Contains CSS, images, and other static resources.
+- `database/` – Contains the MySQL database script.
+
+## Installation and Setup
+
+### Prerequisites
+
+Before running the project, install:
+
+- Java JDK 17 or later.
+- MySQL 8.
+- Apache Maven.
+- IntelliJ IDEA or Visual Studio Code.
+
+### 1. Clone the Repository
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+```
+
+### 2. Open the Project
+
+Open the downloaded project folder in IntelliJ IDEA or Visual Studio Code.
+
+### 3. Create the MySQL Database
+
+Open MySQL Workbench and execute the SQL file:
+
+```text
+database/online_ticket_booking.sql
+```
+
+This will create the required database, tables, relationships, and sample records.
+
+### 4. Configure Database Connection
+
+Open:
+
+```text
+src/main/resources/application.properties
+```
+
+Configure your MySQL credentials:
+
 ```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/online_ticket_booking?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-spring.datasource.username=root
-spring.datasource.password=YOUR_MYSQL_ROOT_PASSWORD
+spring.datasource.url=jdbc:mysql://localhost:3306/online_ticket_booking
+spring.datasource.username=YOUR_MYSQL_USERNAME
+spring.datasource.password=YOUR_MYSQL_PASSWORD
 ```
-*(Or set the environment variable `MYSQL_PASSWORD=YOUR_MYSQL_ROOT_PASSWORD` before starting the app.)*
 
-### Step 7: Run the Spring Boot Application
-In Command Prompt inside the project root directory:
-```cmd
-mvn clean spring-boot:run
+Use your actual MySQL username and password.
+
+### 5. Install Dependencies
+
+Open the terminal in the project directory and execute:
+
+```bash
+mvn clean install
 ```
-Wait until you see:
-`Started TicketBookingApplication in ... seconds`
 
-### Step 8: Open in Browser & Test
-1. Visit `http://localhost:8080/`
-2. Search for **Mumbai** to **Pune** on **tomorrow's date** (auto-selected on the homepage).
-3. Sign in as a passenger (`user@ticketbooking.com` / `User@123`) to select seats, complete demonstration payment, print/download PDF boarding pass, or cancel bookings under **My Bookings**.
-4. Sign in as administrator (`admin@ticketbooking.com` / `Admin@123`) to access `/admin/dashboard` for fleet, route, schedule, seat, booking, and payment management.
+### 6. Start the Application
 
-### Step 9: Run Automated JUnit & Concurrency Tests
-```cmd
-mvn test
+Run the following command:
+
+```bash
+mvn spring-boot:run
 ```
+
+Alternatively, run `TicketBookingApplication.java` from your IDE.
+
+### 7. Open the Application
+
+Open your browser and visit:
+
+```text
+http://localhost:8080
+```
+
+The application should now be running.
+
+## How to Use
+
+1. Start the Java Spring Boot application.
+2. Open the website in your browser.
+3. Register a new user account.
+4. Log in using your registered credentials.
+5. Select Bus or Train.
+6. Enter your source, destination, and journey date.
+7. Search for available tickets.
+8. Select your preferred seats.
+9. Enter passenger details.
+10. Complete the demonstration payment process.
+11. Confirm your booking.
+12. View, download, or print your ticket.
+13. Manage your bookings through the user dashboard.
+
+Administrators can log in through the admin account to manage the booking system.
+
+## Demo Login Credentials
+
+**Administrator Account**
+
+```text
+Email: admin@ticketbooking.com
+Password: Admin@123
+```
+
+**User Account**
+
+```text
+Email: user@ticketbooking.com
+Password: User@123
+```
+
+Note: These credentials are for local project demonstration only. The corresponding accounts must be initialized in the database.
+
+## Screenshots
+
+Add screenshots of your completed application below.
+
+### 1. Home Page
+
+Add your homepage screenshot here.
+
+### 2. User Login and Registration
+
+Add your login and registration screenshots here.
+
+### 3. Ticket Search Page
+
+Add your ticket search screenshot here.
+
+### 4. Seat Selection Page
+
+Add your seat selection screenshot here.
+
+### 5. Booking Confirmation
+
+Add your booking confirmation screenshot here.
+
+### 6. Admin Dashboard
+
+Add your admin dashboard screenshot here.
+
+## Author
+
+**Parav Bansal**
+
+## Acknowledgement
+
+Developed as part of an academic Java project.
+
+This project helped me understand and implement Java programming, Object-Oriented Programming, JDBC, MySQL database connectivity, Collections, Exception Handling, Multithreading, and Synchronization through a practical real-world application.
 
 ---
 
-## 4. Solutions to Common Windows Errors
+**Online Ticket Booking System**
 
-1. **`Access denied for user 'root'@'localhost'`**
-   - Update `spring.datasource.password` in `src/main/resources/application.properties` to match the MySQL `root` password you chose during MySQL installation.
-2. **`Public Key Retrieval is not allowed`**
-   - Ensure `allowPublicKeyRetrieval=true&useSSL=false` is present in `spring.datasource.url` (already configured in `application.properties`).
-3. **`Web server failed to start. Port 8080 was already in use.`**
-   - Change `server.port=8081` in `src/main/resources/application.properties` or stop the conflicting process using `netstat -ano | findstr :8080`.
-4. **`mvn is not recognized as an internal or external command`**
-   - Re-check that `C:\Program Files\Apache\maven\bin` is in System `Path` and reopen Command Prompt.
-5. **`Communications link failure`**
-   - Open Windows **Services** (`services.msc`), locate `MySQL80`, and click **Start**.
+*Built with Java, Spring Boot, JDBC, and MySQL.*
