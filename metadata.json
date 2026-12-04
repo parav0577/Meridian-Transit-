@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Transit — Online Ticket Booking System",
+  "description": "A Java Spring Boot, JDBC, MySQL 8, and Thymeleaf intercity bus and train ticket booking platform with interactive seat selection, concurrent booking synchronization, PDF ticket generation, and an administrative management console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
